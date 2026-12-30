@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-APP="$ROOT/.build/Switchblade.app"
+APP="${SWITCHBLADE_APP_DIR:-$HOME/Applications}/Switchblade.app"
 if [ ! -d "$APP" ]; then
   echo "scripts/run.sh: $APP not built yet; run ./scripts/build.sh first" >&2
   exit 1

@@ -119,7 +119,17 @@ if [ "$FAST_MODE" != "1" ] && [ "$SWITCHBLADE_RUN_TESTS" = "1" ]; then
   "$ROOT/scripts/test-mac-host.sh"
 fi
 
-APP="$ROOT/.build/$APP_BUNDLE_DIR"
+if [ -n "${SWITCHBLADE_APP_DIR:-}" ]; then
+  APP_DIR="$SWITCHBLADE_APP_DIR"
+elif [ "$DEV_MODE" = "1" ]; then
+  APP_DIR="$ROOT/.build"
+else
+  case "${CI:-}:${GITHUB_ACTIONS:-}" in
+    *true*) APP_DIR="$ROOT/.build" ;;
+    *) APP_DIR="$HOME/Applications" ;;
+  esac
+fi
+APP="$APP_DIR/$APP_BUNDLE_DIR"
 if [ "$DEV_MODE" != "1" ] || [ "$FAST_MODE" != "1" ]; then
   rm -rf "$APP"
 fi
@@ -205,11 +215,11 @@ fi
 
 if [ "$DEV_MODE" = "1" ]; then
   if [ -e "$ROOT/.build/switchblade-dev" ] && [ ! -L "$ROOT/.build/switchblade-dev" ]; then rm -f "$ROOT/.build/switchblade-dev"; fi
-  ln -sfn "$APP_BUNDLE_DIR/Contents/MacOS/$EXEC_NAME" "$ROOT/.build/switchblade-dev"
+  ln -sfn "$APP/Contents/MacOS/$EXEC_NAME" "$ROOT/.build/switchblade-dev"
 else
   # CLI runs (--demo, --motion-trace, --headless-render) keep using .build/switchblade, now inside the bundle.
   if [ -e "$ROOT/.build/switchblade" ] && [ ! -L "$ROOT/.build/switchblade" ]; then rm -f "$ROOT/.build/switchblade"; fi
-  ln -sfn "$APP_BUNDLE_DIR/Contents/MacOS/$EXEC_NAME" "$ROOT/.build/switchblade"
+  ln -sfn "$APP/Contents/MacOS/$EXEC_NAME" "$ROOT/.build/switchblade"
 fi
 
 if [ "$UNSIGNED" = "1" ]; then
